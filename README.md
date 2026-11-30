@@ -2,6 +2,8 @@
 
 A parcel delivery and courier management system, built by Group 03 (Zentrix) for IN3101 Enterprise Application Development. Customers book and track parcels, shops send orders through a merchant API and get webhooks back, dispatchers assign parcels and couriers deliver them. It runs as Spring Boot services behind a gateway, with a Next.js web app.
 
+**Live:** https://swiftdrop-zentrix.duckdns.org (on Google Kubernetes Engine, deployed with the Helm chart below). Log in with the [seed accounts](#seed-accounts) (the live site's password is shared within the team, not kept in this repo), and the Demo Store is at https://shop.swiftdrop-zentrix.duckdns.org.
+
 ## What you need
 
 - Docker Desktop with about 8 GB of RAM
@@ -64,13 +66,13 @@ The cluster costs money while it runs. Remove it with `gcloud container clusters
 
 The login cookie belongs to the address it was set on, so open each role on its own address. Then every tab keeps its own login, even after a refresh.
 
-| Role | Compose | Kubernetes |
-|---|---|---|
-| Customer | http://localhost:3000 | http://localhost |
-| Merchant | http://merchant.localhost:3000 | http://merchant.localhost |
-| Dispatcher | http://dispatcher.localhost:3000 | http://dispatcher.localhost |
-| Courier | http://courier.localhost:3000 | http://courier.localhost |
-| Admin | http://admin.localhost:3000 | http://admin.localhost |
+| Role | Live | Compose | Kubernetes |
+|---|---|---|---|
+| Customer | https://swiftdrop-zentrix.duckdns.org | http://localhost:3000 | http://localhost |
+| Merchant | https://merchant.swiftdrop-zentrix.duckdns.org | http://merchant.localhost:3000 | http://merchant.localhost |
+| Dispatcher | https://dispatcher.swiftdrop-zentrix.duckdns.org | http://dispatcher.localhost:3000 | http://dispatcher.localhost |
+| Courier | https://courier.swiftdrop-zentrix.duckdns.org | http://courier.localhost:3000 | http://courier.localhost |
+| Admin | https://admin.swiftdrop-zentrix.duckdns.org | http://admin.localhost:3000 | http://admin.localhost |
 
 ## Seed accounts
 
