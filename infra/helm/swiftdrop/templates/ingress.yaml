@@ -1,22 +1,46 @@
-# One entry point on port 80. The API and websocket go straight to the gateway; everything else is the web app.
-# No host on the main rule, so http://localhost and the role addresses (http://merchant.localhost etc.) all match.
+# One entry point. The API and websocket go straight to the gateway; everything else is the web app.
+# Local (no domain): port 80 with no host on the main rule, so http://localhost and the role addresses
+# (http://merchant.localhost etc.) all match, plus the Demo Store and Mailpit on their own hosts.
+# Cloud (domain set): HTTPS on the domain and each role subdomain, each with a Let's Encrypt certificate
+# from Traefik's "le" resolver. Mailpit stays private (kubectl port-forward).
+{{- $d := .Values.domain }}
+{{- $hosts := list "" }}
+{{- $shop := .Values.ingress.shopHost }}
+{{- if $d }}
+{{- $hosts = list $d }}
+{{- range list "merchant" "dispatcher" "courier" "admin" }}
+{{- $hosts = append $hosts (printf "%s.%s" . $d) }}
+{{- end }}
+{{- $shop = printf "shop.%s" $d }}
+{{- end }}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: swiftdrop
+  {{- if $d }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.tls.certresolver: le
+  {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   rules:
-    - host: {{ .Values.ingress.shopHost }}
+    - host: {{ $shop }}
       http:
         paths:
           - { path: /, pathType: Prefix, backend: { service: { name: demo-store, port: { number: 4000 } } } }
+    {{- if not $d }}
     - host: {{ .Values.ingress.mailHost }}
       http:
         paths:
           - { path: /, pathType: Prefix, backend: { service: { name: mailpit, port: { number: 8025 } } } }
-    - http:
+    {{- end }}
+    {{- range $hosts }}
+    - {{ if . }}host: {{ . }}
+      {{ end }}http:
         paths:
           - { path: /api, pathType: Prefix, backend: { service: { name: gateway, port: { number: 8080 } } } }
           - { path: /ws, pathType: Prefix, backend: { service: { name: gateway, port: { number: 8080 } } } }
           - { path: /, pathType: Prefix, backend: { service: { name: web, port: { number: 3000 } } } }
+    {{- end }}

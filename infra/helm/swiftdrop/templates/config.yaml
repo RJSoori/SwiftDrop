@@ -7,9 +7,17 @@ data:
   {{- range $k, $v := .Values.config }}
   {{ $k }}: {{ $v | quote }}
   {{- end }}
+  {{- with .Values.domain }}
+  WEB_APP_URL: {{ printf "https://%s" . | quote }}
+  # The browser origin is the domain or a role address such as https://merchant.<domain>
+  CORS_ALLOWED_ORIGINS: {{ printf "https://%s,https://*.%s" . . | quote }}
+  COOKIE_SECURE: "true"
+  {{- else }}
   WEB_APP_URL: {{ .Values.webAppUrl | quote }}
   # The browser origin is http://localhost or a role address such as http://merchant.localhost
   CORS_ALLOWED_ORIGINS: {{ printf "%s,http://*.localhost" .Values.webAppUrl | quote }}
+  COOKIE_SECURE: "false"
+  {{- end }}
   SPRING_DATASOURCE_URL: {{ printf "jdbc:postgresql://postgres:5432/%s" .Values.config.POSTGRES_DB | quote }}
   JWKS_URI: http://auth-service:8081/.well-known/jwks.json
   SPRING_RABBITMQ_HOST: rabbitmq
