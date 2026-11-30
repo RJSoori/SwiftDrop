@@ -48,6 +48,9 @@ gcloud compute addresses create swiftdrop-ip --region asia-south1
 gcloud artifacts repositories create swiftdrop --repository-format docker --location asia-south1
 gcloud auth configure-docker asia-south1-docker.pkg.dev
 gcloud container clusters create swiftdrop --zone asia-south1-a --num-nodes 2 --machine-type e2-standard-2 --disk-size 30
+# the nodes pull images as the default compute service account
+gcloud artifacts repositories add-iam-policy-binding swiftdrop --location asia-south1 --role roles/artifactregistry.reader \
+  --member "serviceAccount:$(gcloud projects describe <project-id> --format 'value(projectNumber)')-compute@developer.gserviceaccount.com"
 export LB_IP=$(gcloud compute addresses describe swiftdrop-ip --region asia-south1 --format 'value(address)')
 export REGISTRY=asia-south1-docker.pkg.dev/<project-id>/swiftdrop
 ./scripts/k8s-up.sh --cloud <name>.duckdns.org

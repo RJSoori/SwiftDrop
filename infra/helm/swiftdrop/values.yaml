@@ -27,6 +27,9 @@ ingress:
 # Non-secret settings, shared by the Spring services through the swiftdrop-config ConfigMap.
 config:
   POSTGRES_DB: swiftdrop
+  # 8 services x 5 connections, doubled while a rolling update runs old and new pods side by side,
+  # stays under PostgreSQL's default limit of 100 (the default pool of 10 does not)
+  SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
   JWT_ISSUER: http://auth-service:8081
   JWT_ACCESS_TTL: PT15M
   JWT_REFRESH_TTL: P7D

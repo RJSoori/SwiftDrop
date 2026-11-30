@@ -2,6 +2,12 @@ SwiftDrop is starting in namespace {{ .Release.Namespace }}. Watch it with:
   kubectl -n {{ .Release.Namespace }} get pods -w
 
 Once every pod is Ready:
+{{- with .Values.domain }}
+  Web app      https://{{ . }}  (roles: https://merchant.{{ . }}, https://dispatcher.{{ . }}, ...)
+  Demo Store   https://shop.{{ . }}
+  Mail inbox   kubectl -n {{ $.Release.Namespace }} port-forward svc/mailpit 8025:8025, then http://localhost:8025
+{{- else }}
   Web app      {{ .Values.webAppUrl }}  (roles: http://merchant.localhost, http://dispatcher.localhost, ...)
   Demo Store   http://{{ .Values.ingress.shopHost }}
   Mail inbox   http://{{ .Values.ingress.mailHost }}
+{{- end }}
