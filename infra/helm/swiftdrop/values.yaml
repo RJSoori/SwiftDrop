@@ -12,6 +12,13 @@ image:
 # Public address the browser uses. The Ingress listens on port 80, so the role addresses are
 # http://localhost, http://merchant.localhost and so on.
 webAppUrl: http://localhost
+
+# Public domain on a cloud cluster, for example swiftdrop.duckdns.org (scripts/k8s-up.sh --cloud sets it).
+# When set: HTTPS on the domain and its role subdomains (merchant., dispatcher., courier., admin.) with a
+# Let's Encrypt certificate, the Demo Store on shop.<domain>, secure cookies, and Mailpit kept off the Ingress.
+# Empty: the local setup above.
+domain: ""
+
 ingress:
   className: traefik
   shopHost: shop.localhost # Demo Store
@@ -23,7 +30,6 @@ config:
   JWT_ISSUER: http://auth-service:8081
   JWT_ACCESS_TTL: PT15M
   JWT_REFRESH_TTL: P7D
-  COOKIE_SECURE: "false"
   SEED_DEMO_DATA: "true"
   LLM_PROVIDER: gemini
   LLM_MODEL: ""

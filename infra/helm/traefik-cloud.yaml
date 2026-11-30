@@ -1,0 +1,38 @@
+# Traefik values for a cloud cluster (scripts/k8s-up.sh --cloud). The fixed public IP is passed in
+# with --set service.spec.loadBalancerIP=<reserved address>.
+
+# HTTP is only a redirect; the app is served on HTTPS.
+ports:
+  web:
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+
+# Let's Encrypt certificates for every host on an Ingress that names the "le" resolver. The TLS-ALPN
+# challenge runs on port 443, so it is not affected by the redirect above.
+certificatesResolvers:
+  le:
+    acme:
+      tlsChallenge: true
+      storage: /data/acme.json
+
+# Keep the certificates across restarts, so a new pod does not ask Let's Encrypt again.
+persistence:
+  enabled: true
+podSecurityContext:
+  runAsGroup: 65532
+  runAsNonRoot: true
+  runAsUser: 65532
+  fsGroup: 65532
+  seccompProfile:
+    type: RuntimeDefault
+
+# The certificate volume can only be mounted by one pod, so replace the pod instead of overlapping.
+updateStrategy:
+  type: Recreate
+  rollingUpdate:
+    maxUnavailable: null
+    maxSurge: null
