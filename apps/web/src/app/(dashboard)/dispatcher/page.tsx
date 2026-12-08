@@ -159,7 +159,7 @@ function ParcelRow({ parcel, couriers, disabled, onAssign }: {
         <div><p className="font-medium">{parcel.trackingNo}</p><p className="text-sm text-muted-foreground">{parcel.pickupCity} → {parcel.dropoffCity}</p></div>
         <span className="rounded-full bg-muted px-2.5 py-1 text-xs">{parcel.status}</span>
       </div>
-      {parcel.courierId ? <p className="mt-2 text-sm text-muted-foreground">Assigned courier: {parcel.courierId}</p> : (
+      {parcel.courierId ? <p className="mt-2 text-sm text-muted-foreground">Assigned courier: {couriers.find((c) => c.userId === parcel.courierId)?.fullName ?? parcel.courierId}</p> : (
         <div className="mt-3 flex gap-2">
           <select aria-label={`Courier for ${parcel.trackingNo}`} value={courierId} onChange={(event) => setCourierId(event.target.value)}
             className="h-8 min-w-48 rounded-lg border bg-background px-2 text-sm" disabled={disabled}>
