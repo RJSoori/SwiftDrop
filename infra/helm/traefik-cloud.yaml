@@ -27,6 +27,9 @@ podSecurityContext:
   runAsNonRoot: true
   runAsUser: 65532
   fsGroup: 65532
+  # Change ownership only when it is wrong. Otherwise each new pod re-applies fsGroup, leaves
+  # acme.json at 660, and Traefik drops the "le" resolver because the file is too open.
+  fsGroupChangePolicy: OnRootMismatch
   seccompProfile:
     type: RuntimeDefault
 
