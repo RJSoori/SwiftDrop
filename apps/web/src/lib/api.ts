@@ -272,20 +272,9 @@ export type MerchantOrder = {
   updatedAt: string;
 };
 
-export type MerchantOrderDetail = MerchantOrder & {
-  pickupAddress?: string;
-  pickupCity?: string;
-  dropoffAddress?: string;
-  dropoffCity?: string;
-  recipientName?: string;
-  weightKg?: number;
-  serviceType?: string;
-  history: {
-    fromStatus?: string;
-    toStatus: string;
-    note?: string;
-    occurredAt: string;
-  }[];
+export type MerchantOrderDetail = {
+  order: MerchantOrder;
+  history: { fromStatus: string | null; toStatus: string; occurredAt: string }[];
 };
 
 export type WebhookEndpoint = {

@@ -53,8 +53,8 @@ function getStatusBadgeVariant(status: string): "default" | "secondary" | "outli
   }
 }
 
-function formatStatus(status: string): string {
-  return status.replace(/_/g, " ");
+function formatStatus(status: string | null | undefined): string {
+  return status ? status.replace(/_/g, " ") : "—";
 }
 
 export default function MerchantDashboard() {
@@ -578,44 +578,25 @@ export default function MerchantDashboard() {
                     <div>
                       <p className="text-sm text-muted-foreground">Order Status</p>
                       <div className="mt-1">
-                        <Badge variant={getStatusBadgeVariant(orderDetailQuery.data.status)} className="text-[10px] uppercase font-semibold">
-                          {formatStatus(orderDetailQuery.data.status)}
+                        <Badge variant={getStatusBadgeVariant(orderDetailQuery.data.order.status)} className="text-[10px] uppercase font-semibold">
+                          {formatStatus(orderDetailQuery.data.order.status)}
                         </Badge>
                       </div>
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-muted-foreground">Order Reference</p>
-                      <p className="font-semibold text-sm">{orderDetailQuery.data.orderRef || "N/A"}</p>
+                      <p className="font-semibold text-sm">{orderDetailQuery.data.order.orderRef || "N/A"}</p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                      <p className="text-muted-foreground">Pickup Location</p>
-                      <p className="font-medium mt-0.5">{orderDetailQuery.data.pickupCity || "Colombo"}</p>
-                      <p className="text-xs text-muted-foreground">{orderDetailQuery.data.pickupAddress || "Warehouse"}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Dropoff Location</p>
-                      <p className="font-medium mt-0.5">{orderDetailQuery.data.dropoffCity || "Kandy"}</p>
-                      <p className="text-xs text-muted-foreground">{orderDetailQuery.data.dropoffAddress || "Customer address"}</p>
-                    </div>
+                  <div className="text-sm">
+                    <p className="text-muted-foreground">Delivery Fee</p>
+                    <p className="font-medium mt-0.5 tabular-nums font-mono">
+                      {orderDetailQuery.data.order.feeLkr ? currencyFormat.format(orderDetailQuery.data.order.feeLkr) : "—"}
+                    </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 text-sm pt-2 border-t">
-                    <div>
-                      <p className="text-muted-foreground">Recipient</p>
-                      <p className="font-medium mt-0.5">{orderDetailQuery.data.recipientName || "Valued Customer"}</p>
-                    </div>
-                    <div>
-                      <p className="text-muted-foreground">Delivery Fee</p>
-                      <p className="font-medium mt-0.5 tabular-nums font-mono">
-                        {orderDetailQuery.data.feeLkr ? currencyFormat.format(orderDetailQuery.data.feeLkr) : "—"}
-                      </p>
-                    </div>
-                  </div>
-
-                  {orderDetailQuery.data.history && orderDetailQuery.data.history.length > 0 && (
+                  {orderDetailQuery.data.history.length > 0 && (
                     <div className="pt-3 border-t">
                       <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Tracking History</p>
                       <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
@@ -623,7 +604,6 @@ export default function MerchantDashboard() {
                           <div key={i} className="text-xs flex justify-between items-center py-1 border-b last:border-b-0">
                             <div>
                               <span className="font-medium">{formatStatus(ev.toStatus)}</span>
-                              {ev.note && <span className="text-muted-foreground ml-1.5">— {ev.note}</span>}
                             </div>
                             <span className="text-muted-foreground tabular-nums font-mono">{dateFormat.format(new Date(ev.occurredAt))}</span>
                           </div>
@@ -634,7 +614,7 @@ export default function MerchantDashboard() {
 
                   <div className="pt-4 border-t flex justify-between items-center">
                     <Link
-                      href={`/?track=${selectedTrackingNo}`}
+                      href={`/?track=${orderDetailQuery.data.order.trackingNo}`}
                       target="_blank"
                       className="text-xs text-primary hover:underline flex items-center gap-1 font-medium"
                     >
